@@ -124,6 +124,55 @@ body {
   clip-path: inset(0 0 0 0);
 }
 
+/* ---- /v2: product-page motion ----
+   Everything here moves on opacity and transform only, so it stays on the
+   compositor. `.v2-reveal` rises into place once its own element (or an
+   ancestor carrying .is-inview from useInView) scrolls into view; a stagger is
+   a transition-delay set inline. */
+.v2-reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.is-inview.v2-reveal,
+.is-inview .v2-reveal {
+  opacity: 1;
+  transform: none;
+}
+/* The same reveal, sideways, for items inside a horizontal scroller. Rising
+   from below is not an option there: an unrevealed item 32px low overflows the
+   scroller vertically, and that overflow makes it a vertical scroller too,
+   which captures the wheel and stops the page. */
+.v2-reveal.v2-reveal-x {
+  transform: translateX(48px);
+}
+@keyframes v2Rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes v2Settle {
+  from { opacity: 0; transform: scale(1.08); }
+  to { opacity: 1; transform: none; }
+}
+.v2-rise { animation: v2Rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.v2-settle { animation: v2Settle 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+/* A graphite section that fades in from the black above it and back out into
+   the black below, instead of meeting it at a hard edge. Every neighbour of a
+   graphite section on the homepage is void, which is what the ends fade to. */
+.v2-fade-graphite {
+  background: linear-gradient(
+    to bottom,
+    theme('colors.void.DEFAULT') 0,
+    theme('colors.graphite.DEFAULT') 240px,
+    theme('colors.graphite.DEFAULT') calc(100% - 240px),
+    theme('colors.void.DEFAULT') 100%
+  );
+}
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
 /* ---- Reduced motion: freeze the theatrics, keep the content ---- */
 @media (prefers-reduced-motion: reduce) {
   .grain,
@@ -138,5 +187,14 @@ body {
   .kinetic-char {
     transform: none !important;
     transition: none !important;
+  }
+  .v2-reveal,
+  .v2-reveal-x,
+  .v2-rise,
+  .v2-settle {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
   }
 }

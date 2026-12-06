@@ -6608,7 +6608,9 @@ export default function ScrollScene({
           ref={skipRef}
           type="button"
           onClick={skipTeardown}
-          className="group absolute bottom-8 right-6 z-20 flex items-center gap-2 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.3em] text-mute transition-colors hover:text-acid focus-visible:text-acid focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-acid/60 md:bottom-10 md:right-8"
+          // A pill, not a caption. It was 10px grey mono text with no edge, and
+          // visitors who wanted out did not find it.
+          className="group absolute bottom-8 right-6 z-20 flex h-10 items-center gap-2 rounded-full border border-white/25 bg-void/70 px-5 font-mono text-[11px] uppercase tracking-[0.25em] text-smoke transition-colors hover:border-acid hover:text-acid focus-visible:border-acid focus-visible:text-acid focus-visible:outline-none md:bottom-10 md:right-8"
         >
           {hero.skip}
           <span aria-hidden className="transition-transform group-hover:translate-y-0.5">

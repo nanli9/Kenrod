@@ -1,6 +1,13 @@
 # Kenrod site — what's left to do
 
-Quick status + the exact steps for the next work session. The scroll hero
+Quick status + the exact steps for the next work session.
+
+**Site structure (2026-12-06):** the homepage (`/en`, `/zh`) is the product page,
+`src/components/v2/ShowcaseClient.tsx`. The 3D scroll hero moved to `/en/3d`
+(`src/app/[locale]/3d/`), linked from the homepage, and is `noindex`. Old
+`/en/v2` links redirect home. Store links: set `STORE_URL` at the top of
+ShowcaseClient and every model card gets a Buy button; until then the cards
+show "Talk to sales". Everything below about "the hero" means the 3D page. The scroll hero
 (text → 3D model particles → tear-apart, anime.js style) is **done and working**.
 Everything below is content/assets you still need to supply.
 

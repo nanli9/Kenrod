@@ -3,6 +3,12 @@ import createNextIntlPlugin from 'next-intl/plugin';
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const nextConfig = {
+  // The product-page homepage was previewed at /<locale>/v2 before it became the
+  // homepage; anyone holding that link lands on it. Temporary, not permanent: a
+  // 308 is cached by browsers indefinitely, and the path may be wanted again.
+  async redirects() {
+    return [{ source: '/:locale(en|zh)/v2', destination: '/:locale', permanent: false }];
+  },
   async headers() {
     return [
       {

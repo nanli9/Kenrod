@@ -4,9 +4,13 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from './LanguageSwitcher';
 import Magnetic from '@/components/motion/Magnetic';
+import { Link, usePathname } from '@/i18n/navigation';
 
 export default function Header() {
   const t = useTranslations('nav');
+  // On the homepage the logo scrolls to the top; anywhere else (the 3D page at
+  // /3d) it is the way home.
+  const onHome = usePathname() === '/';
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -46,14 +50,16 @@ export default function Header() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <a
-            href="#"
-            onClick={(e) => scrollTo(e, '#')}
+          <Link
+            href="/"
+            onClick={(e) => {
+              if (onHome) scrollTo(e, '#');
+            }}
             className="flex items-baseline gap-2.5 group"
           >
             <span className="font-display text-xl tracking-[0.14em]">KENROD</span>
             <span className="font-mono text-[10px] text-acid tracking-widest">国友®</span>
-          </a>
+          </Link>
 
           <nav className="hidden md:flex items-center gap-9">
             {navItems.map((item) => (
