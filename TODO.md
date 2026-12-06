@@ -42,21 +42,20 @@ Must be a **binary STL**. (Grey model, no photoreal colour — uses a brand grad
 
 ---
 
-## 2. Products section — copy still placeholder
-In `messages/en.json` and `messages/zh.json`:
-- Replace `Sample Product A/B/C` names + descriptions with real products.
+## 2. Products, About stats, address — filled from kenrod.cn (2026-12-06)
+Product cards, About copy and stats, the address and the service hotline now
+come from the company's own site (www.kenrod.cn), with English translated from
+it. The three cards match their photos: product-1 = S90 folding edition,
+product-5 = S300 Water Cube, product-3 = S300 walnut.
 
-Photos are **done**: the six `Weixin Image_*.jpg` files were renamed to
-`product-1.jpg` … `product-6.jpg` and the cards use 1 / 5 / 3 (the ones without
-big baked-in poster text — 2 and 4 carry large marketing captions). Swap the
-paths in `PRODUCT_IMAGES` (`src/components/HomeClient.tsx`) if you prefer others.
-
-## 2b. About stats — PLACEHOLDER NUMBERS ⚠️
-The stats band in the About section (`about.stat1..4` in both message files)
-ships made-up figures ("10+ years", "6 series", "100% QC", "48h response").
-**Replace with real company numbers before launch.**
-
----
+Still worth a check by someone at the company:
+- **Stats** (300,000+ users, 600 stores, 1100 outlets, 365-day on-site repair)
+  are quoted from kenrod.cn, which has not been updated in years — confirm
+  they are current.
+- **Email** `info@kenrod.com` is still a placeholder: kenrod.cn lists no email
+  (their domain is .cn). Fax on the site, not shown here: 86-0571-22812992.
+- **Product copy**: kenrod.cn's product pages are image-only, so the copy is
+  read off their marketing images. No dimensions or specs were published.
 
 ## 3. Real links & contact info — everything is `#` / placeholder
 In `src/components/HomeClient.tsx`:
@@ -64,8 +63,7 @@ In `src/components/HomeClient.tsx`:
 - **Social icons** (`ContactSection`): WeChat, Instagram, LinkedIn, Facebook (all `href="#"`).
 
 In `messages/en.json` + `messages/zh.json`:
-- `contact.email_address` (now `info@kenrod.com`)
-- `contact.address` and `footer.address` (now "Factory Address Placeholder")
+- `contact.email_address` (now `info@kenrod.com`, see section 2)
 
 ---
 

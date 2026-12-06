@@ -231,7 +231,7 @@ function AboutSection() {
             <div key={i} className="bg-void p-7 md:p-9">
               <CountUp
                 value={stat.value}
-                className="font-display text-5xl md:text-7xl text-acid leading-none block mb-3"
+                className="font-display text-5xl md:text-7xl text-acid leading-none whitespace-nowrap block mb-3"
               />
               <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-mute leading-relaxed">
                 {stat.label}
@@ -298,6 +298,12 @@ function ContactSection() {
             className="font-mono text-xs text-mute hover:text-acid transition-colors tracking-wider"
           >
             {t('email_address')}
+          </a>
+          <a
+            href={`tel:${t('phone').replace(/[^\d+]/g, '')}`}
+            className="font-mono text-xs text-mute hover:text-acid transition-colors tracking-wider -mt-3"
+          >
+            {t('phone')}
           </a>
         </div>
 
