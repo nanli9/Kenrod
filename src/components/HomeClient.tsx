@@ -1,13 +1,32 @@
 'use client';
 
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import ScrollScene from '@/components/three/ScrollScene';
+import { HERO_VH } from '@/components/three/heroSize';
 import Marquee from '@/components/motion/Marquee';
 import KineticTitle from '@/components/motion/KineticTitle';
 import Magnetic from '@/components/motion/Magnetic';
 import CountUp from '@/components/motion/CountUp';
 import { useInView } from '@/components/motion/useInView';
+
+// The hero is three.js, react-three-fiber and the scene itself: 260 kB of the
+// page's 385 kB of JS. Imported statically it sat in the page's one chunk, so the
+// header, the nav and every section below waited for it to download and parse
+// before any of them would respond to a click. Split out, the rest of the page
+// hydrates on its own, and the hero loses nothing: it cannot draw before its 4 MB
+// model lands anyway, and that is preloaded from the document head.
+//
+// Deliberately NOT `ssr: false`. The scene renders only its placeholder on the
+// server either way (it waits for `mounted`), but server-rendering it is what
+// puts its chunk in the HTML, so the browser fetches it during parse. With
+// `ssr: false` the request could not start until hydration reached this line,
+// and the hero canvas mounted ~180 ms later on a 10 Mbps link; server-rendered
+// it costs ~60 ms, and the model's first frame is unchanged. `loading` covers
+// client-side navigation (the locale switch), where there is no server HTML.
+const ScrollScene = dynamic(() => import('@/components/three/ScrollScene'), {
+  loading: () => <div className="bg-void" style={{ height: `${HERO_VH}vh` }} />,
+});
 
 // 1: blue table in marble room · 5: closed-top dining mode · 3: walnut, top-down
 // (2/4/6 are alternates; 2 and 4 carry large baked-in poster text)
@@ -224,6 +243,7 @@ function AboutSection() {
     </section>
   );
 }
+
 
 const SOCIALS: { label: string; path: string }[] = [
   {

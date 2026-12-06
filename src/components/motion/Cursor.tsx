@@ -41,6 +41,7 @@ export default function Cursor() {
       hovering =
         !!(e.target as Element | null)?.closest?.('a, button') ||
         document.documentElement.classList.contains('cursor-hot');
+      if (!raf) raf = requestAnimationFrame(loop);
     };
 
     // Half-pixel quantised, and only written on change: an unconditional write
@@ -51,9 +52,19 @@ export default function Cursor() {
     let lrx = -1;
     let lry = -1;
     let lHov = false;
+
+    // The loop also parks itself once the ring has caught up, and the next
+    // pointermove restarts it. Left running it woke the main thread on every
+    // vsync for the life of the page, a still pointer included, so the page was
+    // never idle.
     const loop = () => {
       rx += (mx - rx) * 0.16;
       ry += (my - ry) * 0.16;
+      const settled = Math.abs(mx - rx) < 0.25 && Math.abs(my - ry) < 0.25;
+      if (settled) {
+        rx = mx;
+        ry = my;
+      }
       const qrx = Math.round(rx * 2) / 2;
       const qry = Math.round(ry * 2) / 2;
       if (mx !== lx || my !== ly) {
@@ -70,11 +81,10 @@ export default function Cursor() {
         ring.style.borderColor = hovering ? '#c6ff00' : 'rgba(245,245,243,0.35)';
         lHov = hovering;
       }
-      raf = requestAnimationFrame(loop);
+      raf = settled ? 0 : requestAnimationFrame(loop);
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
-    raf = requestAnimationFrame(loop);
     return () => {
       window.removeEventListener('pointermove', onMove);
       cancelAnimationFrame(raf);

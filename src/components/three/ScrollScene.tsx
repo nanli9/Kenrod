@@ -4,6 +4,7 @@ import { useRef, useState, useEffect, useMemo, useCallback } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { CAD_URL, CAD_INDEX_URL } from '@/lib/modelRev';
+import { HERO_VH } from './heroSize';
 
 // The machine, and the only geometry the hero downloads. The URLs and their
 // cache-busting stamp live in src/lib/modelRev.ts, because the locale layout
@@ -200,9 +201,9 @@ function baseDpr(solid = false) {
   return Math.min(cap, Math.max(1, fit));
 }
 
-// How tall the hero scrolls. Everything below is a SHARE of this, so the only
-// way to give a beat more room in absolute terms is here.
-const HERO_VH = 940;
+// How tall the hero scrolls (HERO_VH, in heroSize.ts). Everything below is a
+// SHARE of it, so the only way to give a beat more room in absolute terms is
+// there.
 
 // Scroll budget: what share of the scrolled page each beat gets. These must sum
 // to 1, and every progress constant below is derived from them. Written this way
