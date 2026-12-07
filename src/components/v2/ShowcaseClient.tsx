@@ -17,7 +17,14 @@ const PHOTOS = '/images/products';
 // Of the four S300 slices tried in a band this wide, the walnut table from
 // above is the only one that still reads as an automatic mahjong table: the
 // perspective shots crop down to an anonymous corner of a dark tabletop.
-const HERO_SRC = `${IMG}/s300-walnut-top.jpg`;
+//
+// The only copy of that photo is 1279x1706, which a 2560 screen stretched 2-4x.
+// This is it upscaled 4x with Real-ESRGAN (x4plus), 30% of a plain Lanczos
+// resize blended back in so the felt and rug keep real grain. The four patches
+// of lettering (tray logo and QR, tray label, "Kenrod" on two aprons) are the
+// Lanczos resize alone: the model invents letters there ("Kamiod", "Vernod").
+// A real high-res original from Kenrod should replace this when there is one.
+const HERO_SRC = `${IMG}/s300-walnut-top-5k.jpg`;
 const HERO_POS = '50% 50%';
 
 // TODO: the store URL. Until there is one, every model's primary button is
@@ -110,10 +117,15 @@ function Reveal({
   );
 }
 
-// Lines up with the header's own container (max-w-7xl, px-4/6/8), so a
-// full-bleed carousel starts at the same left edge as the headline above it.
+// Lines up with the header's own container (max-w-7xl, px-4/6/8), so the
+// carousel starts at the same left edge as the headline above it. Below xl it
+// bleeds off the right edge, which on a narrow screen says "there is more".
+// From xl the track is the container itself (80rem less its 2rem gutters) and
+// three cards fill it exactly, so on a wide monitor the row is as far from
+// the right edge as from the left instead of indented on one side only.
 const GUTTER =
-  'px-4 sm:px-6 lg:px-8 xl:px-[calc((100vw-80rem)/2+2rem)] scroll-px-4 sm:scroll-px-6 lg:scroll-px-8 xl:scroll-px-[calc((100vw-80rem)/2+2rem)]';
+  'px-4 sm:px-6 lg:px-8 scroll-px-4 sm:scroll-px-6 lg:scroll-px-8 xl:mx-auto xl:max-w-[76rem] xl:px-0 xl:scroll-px-0';
+const CARD_W = 'xl:w-[calc((100%-2.5rem)/3)]';
 
 function Hero() {
   const t = useTranslations('v2');
@@ -274,17 +286,17 @@ function Highlights() {
         className={`no-scrollbar mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto overflow-y-hidden overscroll-x-contain pb-4 outline-none focus-visible:ring-2 focus-visible:ring-acid/60 md:mt-14 ${GUTTER}`}
       >
         {HIGHLIGHTS.map((h, i) => (
-          <Reveal key={h.key} delay={Math.min(i, 3) * 90} className="v2-reveal-x shrink-0 snap-start">
+          <Reveal key={h.key} delay={Math.min(i, 3) * 90} className={`v2-reveal-x shrink-0 snap-start ${CARD_W}`}>
             <article
               data-card
-              className="group relative h-[480px] w-[300px] overflow-hidden rounded-[28px] bg-void-raised text-smoke ring-1 ring-inset ring-white/10 md:h-[600px] md:w-[380px]"
+              className="group relative h-[480px] w-[300px] overflow-hidden rounded-[28px] bg-void-raised text-smoke ring-1 ring-inset ring-white/10 md:h-[600px] md:w-[380px] xl:w-full"
             >
               {h.render ? (
                 <Image
                   src={h.src}
                   alt=""
                   fill
-                  sizes="380px"
+                  sizes="(min-width: 1280px) 400px, 380px"
                   className="object-contain object-bottom p-6 pb-10 transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                 />
               ) : (
@@ -293,7 +305,7 @@ function Highlights() {
                     src={h.src}
                     alt=""
                     fill
-                    sizes="380px"
+                    sizes="(min-width: 1280px) 400px, 380px"
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                     style={{ objectPosition: h.pos }}
                   />

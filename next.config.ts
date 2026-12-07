@@ -3,6 +3,9 @@ import createNextIntlPlugin from 'next-intl/plugin';
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const nextConfig = {
+  // Next's default ladder stops at 3840, so a 2560 screen at 2x got a 3840-wide
+  // hero. 5120 lets it have the hero photo's full width.
+  images: { deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840, 5120] },
   // The product-page homepage was previewed at /<locale>/v2 before it became the
   // homepage; anyone holding that link lands on it. Temporary, not permanent: a
   // 308 is cached by browsers indefinitely, and the path may be wanted again.
