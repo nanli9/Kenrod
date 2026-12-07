@@ -14,18 +14,11 @@ import { useInView } from '@/components/motion/useInView';
 const IMG = '/images/v2';
 const PHOTOS = '/images/products';
 
-// Of the four S300 slices tried in a band this wide, the walnut table from
-// above is the only one that still reads as an automatic mahjong table: the
-// perspective shots crop down to an anonymous corner of a dark tabletop.
-//
-// The only copy of that photo is 1279x1706, which a 2560 screen stretched 2-4x.
-// This is it upscaled 4x with Real-ESRGAN (x4plus), 30% of a plain Lanczos
-// resize blended back in so the felt and rug keep real grain. The four patches
-// of lettering (tray logo and QR, tray label, "Kenrod" on two aprons) are the
-// Lanczos resize alone: the model invents letters there ("Kamiod", "Vernod").
-// A real high-res original from Kenrod should replace this when there is one.
-const HERO_SRC = `${IMG}/s300-walnut-top-5k.jpg`;
-const HERO_POS = '50% 50%';
+// The G60, because the teardown the hero links to is the G60's insides. The
+// room shot is Kenrod's 7680x5120 original, cut to 3840 wide; the band is a
+// slice through the table and chairs.
+const HERO_SRC = `${IMG}/g60-room-hero.jpg`;
+const HERO_POS = '50% 70%';
 
 // TODO: the store URL. Until there is one, every model's primary button is
 // "Talk to sales", rather than a Buy button that goes nowhere.
@@ -188,7 +181,7 @@ function Hero() {
         <div ref={drift} className="absolute inset-x-0 -inset-y-[10%] will-change-transform">
           <Image
             src={HERO_SRC}
-            alt={`${t('s300_name')} · ${t('s300_v2')}`}
+            alt={t('g60_name')}
             fill
             priority
             sizes="100vw"
@@ -222,12 +215,12 @@ type Highlight = { key: string; src: string; render?: boolean; pos?: string };
 
 const HIGHLIGHTS: Highlight[] = [
   { key: 'h1', src: `${IMG}/s300-watercube.jpg`, pos: '50% 60%' },
-  { key: 'h2', src: `${IMG}/s300-walnut.jpg`, pos: '50% 60%' },
-  { key: 'h3', src: `${PHOTOS}/product-1.jpg`, pos: '50% 70%' },
-  { key: 'h4', src: `${IMG}/t200-dining.jpg`, pos: '40% 60%' },
-  // CAD renders, cut out of the Blender scene with its own masks. They sit on
+  { key: 'h2', src: `${IMG}/g60-one-touch.jpg`, pos: '50% 60%' },
+  { key: 'h3', src: `${IMG}/g60-folding-scene.jpg`, pos: '50% 70%' },
+  { key: 'h4', src: `${IMG}/s300-dining-scene.jpg`, pos: '50% 60%' },
+  { key: 'h5', src: `${IMG}/g60-quiet-core.jpg`, pos: '50% 60%' },
+  // A CAD render, cut out of the Blender scene with its own mask. It sits on
   // black rather than filling the card, which is how a component reads best.
-  { key: 'h5', src: `${IMG}/layer-shuffle-feed.png`, render: true },
   { key: 'h6', src: `${IMG}/layer-center-column.png`, render: true },
 ];
 
@@ -351,7 +344,7 @@ function Highlights() {
 const MODELS = [
   { key: 's300', imgs: [`${IMG}/s300-watercube.jpg`, `${IMG}/s300-walnut.jpg`] },
   { key: 's90', imgs: [`${PHOTOS}/product-6.jpg`, `${PHOTOS}/product-1.jpg`] },
-  { key: 't200', imgs: [`${IMG}/t200-dining.jpg`, `${IMG}/t200-folding.jpg`] },
+  { key: 'g60', imgs: [`${IMG}/g60-dining.jpg`, `${IMG}/g60-folding.jpg`] },
 ] as const;
 
 function ModelCard({ model, index }: { model: (typeof MODELS)[number]; index: number }) {
