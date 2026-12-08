@@ -211,18 +211,77 @@ function Hero() {
   );
 }
 
-type Highlight = { key: string; src: string; render?: boolean; pos?: string };
+// A muted clip that plays only while it is on screen. preload="none" with a
+// poster, so nothing is downloaded until it first scrolls into view. Without
+// `loop` it plays through once and holds its last frame. With reduced motion
+// it stays on its poster.
+function InViewVideo({
+  src,
+  poster,
+  className,
+  loop = true,
+}: {
+  src: string;
+  poster: string;
+  className: string;
+  loop?: boolean;
+}) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Autoplay is allowed only while muted, and React does not always reflect
+    // the `muted` prop onto the element, so set it before the first play().
+    v.muted = true;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          if (!v.ended) v.play().catch(() => {});
+        } else v.pause();
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <video
+      ref={ref}
+      src={src}
+      poster={poster}
+      muted
+      loop={loop}
+      playsInline
+      preload="none"
+      aria-hidden
+      className={className}
+    />
+  );
+}
+
+// `src` is the still: the photo, or a video's poster. `body` adds a third line,
+// `${key}_text`, under the title.
+type Highlight = {
+  key: string;
+  src: string;
+  video?: string;
+  render?: boolean;
+  body?: boolean;
+  pos?: string;
+};
 
 const HIGHLIGHTS: Highlight[] = [
+  // Kenrod's own clip: a drone folds into the G60's four-rotor shuffle, which
+  // is what "rotary-wing" in the hero means. Cut square around the mechanism.
+  { key: 'h0', src: `${IMG}/g60-rotor-poster.jpg`, video: '/videos/g60-rotor.mp4' },
   { key: 'h1', src: `${IMG}/s300-watercube.jpg`, pos: '50% 60%' },
   { key: 'h2', src: `${IMG}/g60-one-touch.jpg`, pos: '50% 60%' },
   { key: 'h3', src: `${IMG}/g60-folding-scene.jpg`, pos: '50% 70%' },
   { key: 'h4', src: `${IMG}/s300-dining-scene.jpg`, pos: '50% 60%' },
   { key: 'h5', src: `${IMG}/g60-quiet-core.jpg`, pos: '50% 60%' },
-  // A CAD render, cut out of the Blender scene with its own mask. It sits on
-  // black rather than filling the card, which is how a component reads best.
-  { key: 'h6', src: `${IMG}/layer-center-column.png`, render: true },
+  { key: 'h6', src: `${IMG}/factory-building.jpg`, pos: '28% 50%', body: true },
 ];
+
 
 function Highlights() {
   const t = useTranslations('v2');
@@ -284,7 +343,18 @@ function Highlights() {
               data-card
               className="group relative h-[480px] w-[300px] overflow-hidden rounded-[28px] bg-void-raised text-smoke ring-1 ring-inset ring-white/10 md:h-[600px] md:w-[380px] xl:w-full"
             >
-              {h.render ? (
+              {h.video ? (
+                // Like the CAD renders, the clip sits in the space under the
+                // title instead of behind it, centred, its top and bottom
+                // edges faded into the card.
+                <div className="absolute inset-x-0 bottom-0 top-[22%] flex items-center">
+                  <InViewVideo
+                    src={h.video}
+                    poster={h.src}
+                    className="aspect-square w-full object-cover transition-transform duration-700 ease-out [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)] group-hover:scale-[1.04]"
+                  />
+                </div>
+              ) : h.render ? (
                 <Image
                   src={h.src}
                   alt=""
@@ -315,6 +385,11 @@ function Highlights() {
                 <h3 className="mt-2.5 text-[24px] font-semibold leading-[1.15] tracking-[-0.01em] md:text-[28px]">
                   {t(`${h.key}_title`)}
                 </h3>
+                {h.body && (
+                  <p className="mt-3 text-[15px] leading-snug text-smoke/80 md:text-[17px]">
+                    {t(`${h.key}_text`)}
+                  </p>
+                )}
               </div>
             </article>
           </Reveal>
@@ -568,6 +643,89 @@ function Why() {
   );
 }
 
+// On large screens a bento: the tall assembly-hall shot down the left, the
+// production line across the bottom two columns. Below lg, plain 4:3 tiles.
+const FACTORY_PHOTOS = [
+  { key: 'f4', src: `${IMG}/factory-line-tall.jpg`, span: 'lg:row-span-2' },
+  { key: 'f2', src: `${IMG}/factory-moulding.jpg`, span: '' },
+  { key: 'f3', src: `${IMG}/factory-showroom.jpg`, span: '' },
+  { key: 'f1', src: `${IMG}/factory-line.jpg`, span: 'lg:col-span-2' },
+];
+
+function Factory() {
+  const t = useTranslations('v2');
+  return (
+    <section id="factory" className="scroll-mt-16 bg-void py-20 text-smoke md:py-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <Reveal>
+          <p className="text-sm font-semibold text-acid md:text-base">{t('factory_eyebrow')}</p>
+          <h2 className="mt-2 text-4xl font-semibold tracking-[-0.015em] md:text-6xl">
+            {t('factory_title')}
+          </h2>
+          <p className="mt-4 max-w-2xl text-base text-mute md:mt-6 md:text-xl">{t('factory_text')}</p>
+        </Reveal>
+
+        {/* The clean opening shot of Kenrod's own factory film, before the
+            Alibaba overlays start: a tilt down the new plant to the sign. It
+            plays once and rests on the sign. */}
+        <Reveal className="mt-12 md:mt-16">
+          <figure className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-void-raised ring-1 ring-inset ring-white/10 sm:aspect-[16/9] lg:aspect-[21/9]">
+            <InViewVideo
+              src="/videos/factory-building.mp4"
+              poster={`${IMG}/factory-building-poster.jpg`}
+              loop={false}
+              className="absolute inset-0 h-full w-full object-cover object-[50%_70%]"
+            />
+            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-6 pb-5 pt-16 text-[15px] font-medium md:px-8 md:pb-6">
+              {t('factory_video_caption')}
+            </figcaption>
+          </figure>
+        </Reveal>
+
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:auto-rows-[300px] lg:grid-cols-3">
+          {FACTORY_PHOTOS.map((f, i) => (
+            <Reveal key={f.key} delay={i * 90} className={f.span}>
+              <figure className="relative aspect-[4/3] h-full overflow-hidden rounded-[24px] bg-void-raised lg:aspect-auto">
+                <Image
+                  src={f.src}
+                  alt={t(f.key)}
+                  fill
+                  sizes="(min-width: 1024px) 66vw, (min-width: 640px) 50vw, 100vw"
+                  className="object-cover"
+                />
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-6 pb-4 pt-12 text-[15px] font-medium">
+                  {t(f.key)}
+                </figcaption>
+              </figure>
+            </Reveal>
+          ))}
+        </div>
+
+        <div className="mt-16 grid gap-x-8 gap-y-10 sm:grid-cols-2 md:mt-20 lg:grid-cols-4">
+          {[1, 2, 3, 4].map((n, i) => (
+            <Reveal key={n} delay={i * 90}>
+              <div className="h-full border-t border-white/10 pt-6">
+                <svg viewBox="0 0 20 20" className="h-5 w-5 text-acid" fill="none" aria-hidden>
+                  <circle cx="10" cy="10" r="9" stroke="currentColor" strokeOpacity={0.4} />
+                  <path d="m6.5 10.2 2.3 2.3 4.7-4.9" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <h3 className="mt-4 text-xl font-semibold tracking-[-0.01em]">{t(`factory_a${n}_title`)}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-smoke/65">{t(`factory_a${n}_text`)}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal className="mt-12">
+          <a href="#contact" className="text-[15px] text-acid hover:underline">
+            {t('factory_cta')} <span aria-hidden>›</span>
+          </a>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 function Contact() {
   const t = useTranslations('v2');
   const c = useTranslations('contact');
@@ -645,6 +803,7 @@ export default function ShowcaseClient() {
       <Lineup />
       <Inside />
       <Why />
+      <Factory />
       <Contact />
     </div>
   );
